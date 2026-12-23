@@ -83,12 +83,17 @@ fn read_key(connection: IoConnect, key: &[u8; 4]) -> Option<f64> {
     let status = unsafe { IOConnectCallStructMethod(connection, 2, &input as *const _ as *const c_void, std::mem::size_of::<SmcParam>(), &mut output as *mut _ as *mut c_void, &mut output_size) };
     if status != 0 { return None; }
 
-    let celsius = match info.key_info.data_type.to_be_bytes() {
-        *b"sp78" => i16::from_be_bytes([output.bytes[0], output.bytes[1]]) as f64 / 256.0,
-        *b"sp87" => i16::from_be_bytes([output.bytes[0], output.bytes[1]]) as f64 / 32768.0,
-        *b"fpe2" => u16::from_be_bytes([output.bytes[0], output.bytes[1]]) as f64 / 4.0,
-        *b"flt " => f32::from_be_bytes([output.bytes[0], output.bytes[1], output.bytes[2], output.bytes[3]]) as f64,
-        _ => return None,
+    let data_type = info.key_info.data_type;
+    let celsius = if data_type == u32::from_be_bytes(*b"sp78") {
+        i16::from_be_bytes([output.bytes[0], output.bytes[1]]) as f64 / 256.0
+    } else if data_type == u32::from_be_bytes(*b"sp87") {
+        i16::from_be_bytes([output.bytes[0], output.bytes[1]]) as f64 / 32768.0
+    } else if data_type == u32::from_be_bytes(*b"fpe2") {
+        u16::from_be_bytes([output.bytes[0], output.bytes[1]]) as f64 / 4.0
+    } else if data_type == u32::from_be_bytes(*b"flt ") {
+        f32::from_be_bytes([output.bytes[0], output.bytes[1], output.bytes[2], output.bytes[3]]) as f64
+    } else {
+        return None;
     };
     (celsius.is_finite() && (0.0..=150.0).contains(&celsius)).then_some(celsius)
 }
