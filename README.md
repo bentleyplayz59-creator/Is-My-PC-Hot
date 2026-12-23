@@ -1,11 +1,9 @@
 # Is My PC Hot?
 
-A deliberately minimal hardware-monitoring app. It only says **YES** or **NO**.
+A deliberately minimal hardware-monitoring app. Its entire interface is **YES** or **NO**.
 
-The first implementation targets Windows. Platform-specific source and build files live in the `Windows/` folder. Future Linux and macOS implementations can live in their own folders without changing this layout.
+The first implementation targets Windows. All Windows-specific source and build files live in `Windows/`. Future Linux and macOS implementations can live in their own folders.
 
-See [Windows/README.md](Windows/README.md) for sensor support, limitations, and local build instructions.
+The Windows build supports available ACPI and monitoring-software WMI sensors, NVIDIA GPU temperature through `nvidia-smi`, and Windows storage reliability temperature readings. See [Windows/README.md](Windows/README.md) for thresholds and limitations.
 
-## Releases
-
-The Windows GitHub Actions workflow builds the executable and uploads it as an Actions artifact.
+GitHub Actions runs formatting checks, unit tests, and a Windows release build. The executable is uploaded as the `IsMyPCHot-Windows` workflow artifact.
