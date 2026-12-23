@@ -17,6 +17,11 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Set up Python for UI preview
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
@@ -38,11 +43,21 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item Windows/target/release/is-my-pc-hot.exe dist/IsMyPCHot-Windows-10.exe
 
+      - name: Smoke-test executable and capture terminal preview
+        shell: pwsh
+        run: |
+          $status = (& Windows/target/release/is-my-pc-hot.exe --once).Trim()
+          if ($status -notin @('YES', 'NO')) { throw "Unexpected status: $status" }
+          New-Item -ItemType Directory -Force -Path dist/previews | Out-Null
+          python scripts/render-preview.py Windows $status dist/previews/Windows.svg
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: IsMyPCHot-Windows-10
-          path: dist/IsMyPCHot-Windows-10.exe
+          path: |
+            dist/IsMyPCHot-Windows-10.exe
+            dist/previews/Windows.svg
           if-no-files-found: error
           retention-days: 30
 
@@ -62,6 +77,11 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
+      - name: Set up Python for UI preview
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
@@ -84,11 +104,21 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item Windows/target/release/is-my-pc-hot.exe dist/IsMyPCHot-Windows-11.exe
 
+      - name: Smoke-test executable and capture terminal preview
+        shell: pwsh
+        run: |
+          $status = (& Windows/target/release/is-my-pc-hot.exe --once).Trim()
+          if ($status -notin @('YES', 'NO')) { throw "Unexpected status: $status" }
+          New-Item -ItemType Directory -Force -Path dist/previews | Out-Null
+          python scripts/render-preview.py Windows $status dist/previews/Windows.svg
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: IsMyPCHot-Windows-11
-          path: dist/IsMyPCHot-Windows-11.exe
+          path: |
+            dist/IsMyPCHot-Windows-11.exe
+            dist/previews/Windows.svg
           if-no-files-found: error
           retention-days: 30
 
@@ -109,6 +139,11 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Set up Python for UI preview
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
@@ -123,17 +158,48 @@ jobs:
       - name: Run tests
         run: cargo test --manifest-path Linux/Cargo.toml
 
+      - name: Run Python port tests
+        run: |
+          python3 -m unittest Linux/test_ismypchot.py
+          python3 Linux/ismypchot.py --once
+
       - name: Build Linux executable
         run: |
           cargo build --manifest-path Linux/Cargo.toml --release
           mkdir -p dist
           install -m 755 Linux/target/release/is-my-pc-hot dist/IsMyPCHot-Linux-x86_64
+          ./dist/IsMyPCHot-Linux-x86_64 --once
+
+      - name: Build and verify Debian package
+        run: |
+          VERSION=$(python3 -c 'import tomllib; print(tomllib.load(open("Linux/Cargo.toml", "rb"))["package"]["version"])')
+          PACKAGE_ROOT="dist/deb-root"
+          install -Dm644 Linux/debian/control "$PACKAGE_ROOT/DEBIAN/control"
+          install -Dm755 Linux/ismypchot.py "$PACKAGE_ROOT/usr/bin/is-my-pc-hot"
+          install -Dm755 dist/IsMyPCHot-Linux-x86_64 "$PACKAGE_ROOT/usr/bin/is-my-pc-hot-tui"
+          install -Dm644 Linux/README.md "$PACKAGE_ROOT/usr/share/doc/is-my-pc-hot/README.md"
+          dpkg-deb --build --root-owner-group "$PACKAGE_ROOT" "dist/is-my-pc-hot_${VERSION}_amd64.deb"
+          dpkg-deb --info "dist/is-my-pc-hot_${VERSION}_amd64.deb"
+          VERIFY_ROOT=$(mktemp -d)
+          dpkg-deb --extract "dist/is-my-pc-hot_${VERSION}_amd64.deb" "$VERIFY_ROOT"
+          "$VERIFY_ROOT/usr/bin/is-my-pc-hot" --once
+          "$VERIFY_ROOT/usr/bin/is-my-pc-hot-tui" --once
+          "$VERIFY_ROOT/usr/bin/is-my-pc-hot" --cycles 3 --interval 0.05
+          rm -rf "$VERIFY_ROOT"
+
+      - name: Capture Linux terminal preview
+        run: |
+          STATUS=$(./dist/IsMyPCHot-Linux-x86_64 --once)
+          python3 scripts/render-preview.py Linux "$STATUS" dist/previews/Linux.svg
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: IsMyPCHot-Linux
-          path: dist/IsMyPCHot-Linux-x86_64
+          path: |
+            dist/IsMyPCHot-Linux-x86_64
+            dist/is-my-pc-hot_0.3.0_amd64.deb
+            dist/previews/Linux.svg
           if-no-files-found: error
           retention-days: 30
 
@@ -145,7 +211,9 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Is My PC Hot? ${{ github.ref_name }} — Linux
           generate_release_notes: true
-          files: dist/IsMyPCHot-Linux-x86_64
+          files: |
+            dist/IsMyPCHot-Linux-x86_64
+            dist/is-my-pc-hot_0.3.0_amd64.deb
 
   macos:
     name: macOS build and release
@@ -153,6 +221,11 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
+      - name: Set up Python for UI preview
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
@@ -180,11 +253,27 @@ jobs:
             -output dist/IsMyPCHot-macOS-Universal
           chmod 755 dist/IsMyPCHot-macOS-Universal
 
+      - name: Smoke-test executable and capture terminal preview
+        shell: pwsh
+        run: |
+          $status = (& Windows/target/release/is-my-pc-hot.exe --once).Trim()
+          if ($status -notin @('YES', 'NO')) { throw "Unexpected status: $status" }
+          New-Item -ItemType Directory -Force -Path dist/previews | Out-Null
+          python scripts/render-preview.py Windows $status dist/previews/Windows.svg
+
+      - name: Smoke-test universal binary and capture terminal preview
+        run: |
+          STATUS=$(./dist/IsMyPCHot-macOS-Universal --once)
+          test "$STATUS" = "YES" -o "$STATUS" = "NO"
+          python3 scripts/render-preview.py macOS "$STATUS" dist/macOS.svg
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: IsMyPCHot-macOS
-          path: dist/IsMyPCHot-macOS-Universal
+          path: |
+            dist/IsMyPCHot-macOS-Universal
+            dist/macOS.svg
           if-no-files-found: error
           retention-days: 30
 
