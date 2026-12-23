@@ -1,30 +1,18 @@
-name: Multi-platform Build and Release
+name: Independent Platform Builds and Releases
 
 on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
-  release:
-    types: [ published ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build:
-    name: Build ${{ matrix.platform }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: Windows
-            os: windows-latest
-          - platform: Linux
-            os: ubuntu-latest
-          - platform: macOS
-            os: macos-latest
-    runs-on: ${{ matrix.os }}
+  windows-10:
+    name: Windows 10 build and release
+    runs-on: windows-2022
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -35,35 +23,152 @@ jobs:
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: ${{ matrix.platform }} -> target
+          workspaces: Windows -> target
 
       - name: Check formatting
-        shell: bash
-        run: cargo fmt --manifest-path "${{ matrix.platform }}/Cargo.toml" --all
+        run: cargo fmt --manifest-path Windows/Cargo.toml --all -- --check
 
       - name: Run tests
-        shell: bash
-        run: cargo test --manifest-path "${{ matrix.platform }}/Cargo.toml"
+        run: cargo test --manifest-path Windows/Cargo.toml
 
       - name: Build Windows executable
-        if: matrix.platform == 'Windows'
         shell: pwsh
         run: |
           cargo build --manifest-path Windows/Cargo.toml --release
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item Windows/target/release/is-my-pc-hot.exe dist/IsMyPCHot-Windows.exe
+          Copy-Item Windows/target/release/is-my-pc-hot.exe dist/IsMyPCHot-Windows-10.exe
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IsMyPCHot-Windows-10
+          path: dist/IsMyPCHot-Windows-10.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish Windows 10 release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}-windows10
+          target_commitish: ${{ github.sha }}
+          name: Is My PC Hot? ${{ github.ref_name }} — Windows 10
+          generate_release_notes: true
+          files: dist/IsMyPCHot-Windows-10.exe
+
+  windows-11:
+    name: Windows 11 build and release
+    runs-on: windows-2025
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Windows -> target
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path Windows/Cargo.toml --all -- --check
+
+      - name: Run tests
+        run: cargo test --manifest-path Windows/Cargo.toml
+
+      - name: Build Windows executable
+        shell: pwsh
+        run: |
+          cargo build --manifest-path Windows/Cargo.toml --release
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item Windows/target/release/is-my-pc-hot.exe dist/IsMyPCHot-Windows-11.exe
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IsMyPCHot-Windows-11
+          path: dist/IsMyPCHot-Windows-11.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish Windows 11 release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}-windows11
+          target_commitish: ${{ github.sha }}
+          name: Is My PC Hot? ${{ github.ref_name }} — Windows 11
+          generate_release_notes: true
+          files: dist/IsMyPCHot-Windows-11.exe
+
+  linux:
+    name: Linux build and release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Linux -> target
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path Linux/Cargo.toml --all -- --check
+
+      - name: Run tests
+        run: cargo test --manifest-path Linux/Cargo.toml
 
       - name: Build Linux executable
-        if: matrix.platform == 'Linux'
-        shell: bash
         run: |
           cargo build --manifest-path Linux/Cargo.toml --release
           mkdir -p dist
           install -m 755 Linux/target/release/is-my-pc-hot dist/IsMyPCHot-Linux-x86_64
 
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IsMyPCHot-Linux
+          path: dist/IsMyPCHot-Linux-x86_64
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish Linux release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}-linux
+          target_commitish: ${{ github.sha }}
+          name: Is My PC Hot? ${{ github.ref_name }} — Linux
+          generate_release_notes: true
+          files: dist/IsMyPCHot-Linux-x86_64
+
+  macos:
+    name: macOS build and release
+    runs-on: macos-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: macOS -> target
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path macOS/Cargo.toml --all -- --check
+
+      - name: Run tests
+        run: cargo test --manifest-path macOS/Cargo.toml
+
       - name: Build universal macOS executable
-        if: matrix.platform == 'macOS'
-        shell: bash
         run: |
           rustup target add x86_64-apple-darwin aarch64-apple-darwin
           cargo build --manifest-path macOS/Cargo.toml --release --target x86_64-apple-darwin
@@ -75,31 +180,20 @@ jobs:
             -output dist/IsMyPCHot-macOS-Universal
           chmod 755 dist/IsMyPCHot-macOS-Universal
 
-      - name: Upload platform artifact
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: IsMyPCHot-${{ matrix.platform }}
-          path: dist/*
+          name: IsMyPCHot-macOS
+          path: dist/IsMyPCHot-macOS-Universal
           if-no-files-found: error
           retention-days: 30
 
-  release:
-    name: Publish GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download all platform assets
-        uses: actions/download-artifact@v4
-        with:
-          pattern: IsMyPCHot-*
-          path: release-assets
-          merge-multiple: true
-
-      - name: Publish release and attach binaries
+      - name: Publish macOS release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Is My PC Hot? ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}-macos
+          target_commitish: ${{ github.sha }}
+          name: Is My PC Hot? ${{ github.ref_name }} — macOS
           generate_release_notes: true
-          files: release-assets/*
+          files: dist/IsMyPCHot-macOS-Universal
