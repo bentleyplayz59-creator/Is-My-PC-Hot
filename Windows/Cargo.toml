@@ -1,8 +1,8 @@
 [package]
 name = "is-my-pc-hot"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
-description = "A tiny Windows app that answers one question."
+description = "Minimal Windows hardware temperature checker"
 license = "MIT"
 
 [dependencies]
