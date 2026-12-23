@@ -173,8 +173,10 @@ jobs:
       - name: Build and verify Debian package
         run: |
           VERSION=$(python3 -c 'import tomllib; print(tomllib.load(open("Linux/Cargo.toml", "rb"))["package"]["version"])')
+          echo "PACKAGE_VERSION=$VERSION" >> "$GITHUB_ENV"
           PACKAGE_ROOT="dist/deb-root"
-          install -Dm644 Linux/debian/control "$PACKAGE_ROOT/DEBIAN/control"
+          mkdir -p "$PACKAGE_ROOT/DEBIAN"
+          sed "s/^Version:.*/Version: $VERSION/" Linux/debian/control > "$PACKAGE_ROOT/DEBIAN/control"
           install -Dm755 Linux/ismypchot.py "$PACKAGE_ROOT/usr/bin/is-my-pc-hot"
           install -Dm755 dist/IsMyPCHot-Linux-x86_64 "$PACKAGE_ROOT/usr/bin/is-my-pc-hot-tui"
           install -Dm644 Linux/README.md "$PACKAGE_ROOT/usr/share/doc/is-my-pc-hot/README.md"
@@ -198,7 +200,7 @@ jobs:
           name: IsMyPCHot-Linux
           path: |
             dist/IsMyPCHot-Linux-x86_64
-            dist/is-my-pc-hot_0.3.0_amd64.deb
+            dist/is-my-pc-hot_${{ env.PACKAGE_VERSION }}_amd64.deb
             dist/previews/Linux.svg
           if-no-files-found: error
           retention-days: 30
