@@ -1,0 +1,9 @@
+Package: is-my-pc-hot
+Version: 0.3.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: Bentley Playz <bentleyplayzadmin@gmail.com>
+Description: Minimal Linux hardware temperature indicator
+ A conservative hardware temperature checker with a plain-text Python
+ command and a native Rust terminal interface.
