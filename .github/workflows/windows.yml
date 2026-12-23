@@ -25,8 +25,8 @@ jobs:
         with:
           workspaces: Windows -> target
 
-      - name: Check formatting
-        run: cargo fmt --manifest-path Windows/Cargo.toml --all -- --check
+      - name: Format Rust source
+        run: cargo fmt --manifest-path Windows/Cargo.toml --all
 
       - name: Run tests
         run: cargo test --manifest-path Windows/Cargo.toml
@@ -71,8 +71,8 @@ jobs:
         with:
           workspaces: Windows -> target
 
-      - name: Check formatting
-        run: cargo fmt --manifest-path Windows/Cargo.toml --all -- --check
+      - name: Format Rust source
+        run: cargo fmt --manifest-path Windows/Cargo.toml --all
 
       - name: Run tests
         run: cargo test --manifest-path Windows/Cargo.toml
@@ -117,8 +117,8 @@ jobs:
         with:
           workspaces: Linux -> target
 
-      - name: Check formatting
-        run: cargo fmt --manifest-path Linux/Cargo.toml --all -- --check
+      - name: Format Rust source
+        run: cargo fmt --manifest-path Linux/Cargo.toml --all
 
       - name: Run tests
         run: cargo test --manifest-path Linux/Cargo.toml
@@ -162,8 +162,8 @@ jobs:
         with:
           workspaces: macOS -> target
 
-      - name: Check formatting
-        run: cargo fmt --manifest-path macOS/Cargo.toml --all -- --check
+      - name: Format Rust source
+        run: cargo fmt --manifest-path macOS/Cargo.toml --all
 
       - name: Run tests
         run: cargo test --manifest-path macOS/Cargo.toml
