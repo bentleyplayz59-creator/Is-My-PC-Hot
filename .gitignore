@@ -1,3 +1,8 @@
 /Windows/target/
 /Windows/dist/
+/Linux/target/
+/Linux/dist/
+/macOS/target/
+/macOS/dist/
+/release-assets/
 *.pdb
