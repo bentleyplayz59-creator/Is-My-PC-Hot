@@ -1,0 +1,50 @@
+name: Build Windows App
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "Windows/**"
+      - ".github/workflows/windows.yml"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows executable
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Windows
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Windows -> target
+
+      - name: Build release executable
+        run: cargo build --release
+
+      - name: Stage Windows executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/release/is-my-pc-hot.exe dist/IsMyPCHot.exe
+          Set-Content -Path dist/README.txt -Value "Run IsMyPCHot.exe. The app displays only YES or NO."
+
+      - name: Upload Windows app
+        uses: actions/upload-artifact@v4
+        with:
+          name: IsMyPCHot-Windows
+          path: Windows/dist/*
+          if-no-files-found: error
+          retention-days: 30

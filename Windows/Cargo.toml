@@ -1,0 +1,9 @@
+[package]
+name = "is-my-pc-hot"
+version = "0.1.0"
+edition = "2021"
+description = "A tiny Windows app that answers one question."
+
+[dependencies]
+crossterm = "0.28"
+sysinfo = "0.33"
