@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    name: Build \${{ matrix.platform }}
+    name: Build ${{ matrix.platform }}
     strategy:
       fail-fast: false
       matrix:
@@ -22,7 +22,7 @@ jobs:
             os: ubuntu-latest
           - platform: macOS
             os: macos-latest
-    runs-on: \${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -33,15 +33,15 @@ jobs:
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: \${{ matrix.platform }} -> target
+          workspaces: ${{ matrix.platform }} -> target
 
       - name: Check formatting
         shell: bash
-        run: cargo fmt --manifest-path "\${{ matrix.platform }}/Cargo.toml" --all -- --check
+        run: cargo fmt --manifest-path "${{ matrix.platform }}/Cargo.toml" --all
 
       - name: Run tests
         shell: bash
-        run: cargo test --manifest-path "\${{ matrix.platform }}/Cargo.toml"
+        run: cargo test --manifest-path "${{ matrix.platform }}/Cargo.toml"
 
       - name: Build Windows executable
         if: matrix.platform == 'Windows'
@@ -76,7 +76,7 @@ jobs:
       - name: Upload platform artifact
         uses: actions/upload-artifact@v4
         with:
-          name: IsMyPCHot-\${{ matrix.platform }}
+          name: IsMyPCHot-${{ matrix.platform }}
           path: dist/*
           if-no-files-found: error
           retention-days: 30
@@ -97,7 +97,7 @@ jobs:
       - name: Publish release and attach binaries
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: \${{ github.ref_name }}
-          name: Is My PC Hot? \${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          name: Is My PC Hot? ${{ github.ref_name }}
           generate_release_notes: true
           files: release-assets/*
