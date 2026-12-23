@@ -50,7 +50,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}-windows10
+          tag_name: windows10-${{ github.ref_name }}
           target_commitish: ${{ github.sha }}
           name: Is My PC Hot? ${{ github.ref_name }} — Windows 10
           generate_release_notes: true
@@ -96,7 +96,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}-windows11
+          tag_name: windows11-${{ github.ref_name }}
           target_commitish: ${{ github.sha }}
           name: Is My PC Hot? ${{ github.ref_name }} — Windows 11
           generate_release_notes: true
@@ -141,7 +141,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}-linux
+          tag_name: linux-${{ github.ref_name }}
           target_commitish: ${{ github.sha }}
           name: Is My PC Hot? ${{ github.ref_name }} — Linux
           generate_release_notes: true
@@ -192,7 +192,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}-macos
+          tag_name: macos-${{ github.ref_name }}
           target_commitish: ${{ github.sha }}
           name: Is My PC Hot? ${{ github.ref_name }} — macOS
           generate_release_notes: true

@@ -123,10 +123,10 @@ The Windows jobs currently build the same generic Windows executable on differen
 
 A version tag such as `v0.3.0` triggers all four jobs. Each successful job publishes its own release tag:
 
-- `v0.3.0-windows10`
-- `v0.3.0-windows11`
-- `v0.3.0-linux`
-- `v0.3.0-macos`
+- `windows10-v0.3.0`
+- `windows11-v0.3.0`
+- `linux-v0.3.0`
+- `macos-v0.3.0`
 
 No aggregate release job should gate the platform releases. A slow or failing platform must not prevent other platform jobs from publishing.
 

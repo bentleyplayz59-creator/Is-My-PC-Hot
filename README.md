@@ -154,10 +154,10 @@ Each job formats, tests, builds, and uploads its own artifact. When a version ta
 
 For example, pushing `v0.3.0` creates these release tags:
 
-- `v0.3.0-windows10`
-- `v0.3.0-windows11`
-- `v0.3.0-linux`
-- `v0.3.0-macos`
+- `windows10-v0.3.0`
+- `windows11-v0.3.0`
+- `linux-v0.3.0`
+- `macos-v0.3.0`
 
 See [AGENTS.md](AGENTS.md) before making code or workflow changes. It documents architecture, sensor behavior, constraints, and validation expectations for AI coding agents.
 
