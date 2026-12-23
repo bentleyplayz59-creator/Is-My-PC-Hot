@@ -47,7 +47,7 @@ Each platform has an independent build job. One platform's queue or failure does
 |:--|:--|:--|
 | 🪟 **Windows 10** | `IsMyPCHot-Windows-10.exe` | Windows Server 2022 runner |
 | 🪟 **Windows 11** | `IsMyPCHot-Windows-11.exe` | Windows Server 2025 runner |
-| 🐧 **Linux x86_64** | `IsMyPCHot-Linux-x86_64` | Ubuntu runner |
+| 🐧 **Linux x86_64** | `is-my-pc-hot_0.3.0_amd64.deb` + `IsMyPCHot-Linux-x86_64` | Ubuntu runner |
 | 🍎 **macOS Universal** | `IsMyPCHot-macOS-Universal` | Intel + Apple Silicon |
 
 **[⬇️ Browse all GitHub Releases](https://github.com/bentleyplayz59-creator/Is-My-PC-Hot/releases)**
@@ -58,7 +58,7 @@ The macOS universal executable is intended to contain both x86_64 (Intel) and ar
 
 ### Running the app
 
-Run the downloaded executable from a terminal. It continuously refreshes the one-word display. Use your terminal's normal interrupt shortcut to stop it.
+On Debian/Ubuntu, install the `.deb` with `sudo apt install ./is-my-pc-hot_0.3.0_amd64.deb`. This installs `is-my-pc-hot` (portable plain-text Python monitor) and `is-my-pc-hot-tui` (native Rust terminal UI). Run either command from a terminal. The Python command also works without an interactive TTY; use `is-my-pc-hot --once` for one-shot/script use. Use your terminal's normal interrupt shortcut to stop continuous monitoring.
 
 On Linux and macOS, you may need to mark the downloaded file as executable if your download method did not preserve its executable permission.
 
@@ -150,7 +150,7 @@ The workflow at `.github/workflows/windows.yml` runs four independent jobs:
 3. Linux release
 4. Universal macOS release
 
-Each job formats, tests, builds, and uploads its own artifact. When a version tag matching `v*` is pushed, each successful job publishes its own GitHub Release without waiting for the other platforms.
+Each job formats, tests, builds, performs a non-interactive `--once` smoke test, and uploads its own artifact. Windows, Linux, and macOS jobs also save an SVG terminal-style UI preview generated from the executable's actual one-shot status. When a version tag matching `v*` is pushed, each successful job publishes its own GitHub Release without waiting for the other platforms.
 
 For example, pushing `v0.3.0` creates these release tags:
 

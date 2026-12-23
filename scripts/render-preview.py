@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Create a terminal-style SVG preview from a real one-shot app status."""
 import html
-import sys
+import argparse
 from pathlib import Path
 
-if len(sys.argv) != 4:
-    raise SystemExit("usage: render-preview.py PLATFORM YES|NO OUTPUT.svg")
-platform, status, output = sys.argv[1], sys.argv[2], Path(sys.argv[3])
-if status not in ("YES", "NO"):
-    raise SystemExit("status must be YES or NO")
+parser = argparse.ArgumentParser(description="Render a terminal-style status preview")
+parser.add_argument("platform")
+parser.add_argument("status", choices=("YES", "NO"))
+parser.add_argument("output", type=Path)
+args = parser.parse_args()
+platform, status, output = args.platform, args.status, args.output
 word_color = "#ff6262" if status == "YES" else "#62d995"
 label = html.escape(platform)
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">

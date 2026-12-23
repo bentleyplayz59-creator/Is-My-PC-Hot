@@ -1,10 +1,12 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import sys
 
 SCRIPT = Path(__file__).with_name("ismypchot.py")
 SPEC = importlib.util.spec_from_file_location("ismypchot", SCRIPT)
 app = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = app
 SPEC.loader.exec_module(app)
 
 class TemperatureLogicTests(unittest.TestCase):

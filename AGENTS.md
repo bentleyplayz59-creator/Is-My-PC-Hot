@@ -36,7 +36,7 @@ A `NO` result is not a certification that every component is cool. Sensor covera
 ## Repository structure
 
 - `Windows/`: standalone Rust crate for Windows sensor discovery.
-- `Linux/`: standalone Rust crate for Linux kernel sysfs sensor discovery.
+- `Linux/`: standalone Rust crate plus a dependency-free Python non-TTY port and Debian package metadata.
 - `macOS/`: standalone Rust crate for macOS AppleSMC / IOKit sensor discovery.
 - `.github/workflows/windows.yml`: workflow name is platform-independent despite the historical filename.
 - `README.md`: user-facing product and download guide.
@@ -59,7 +59,7 @@ PowerShell/WMI/NVIDIA/storage sources may be unavailable. Treat unavailable sour
 
 ### Linux
 
-The Linux provider in `Linux/src/thermal.rs` reads:
+The native Rust Linux provider in `Linux/src/thermal.rs` reads:
 
 - `/sys/class/hwmon/` temperature inputs and optional labels.
 - `/sys/class/thermal/thermal_zone*/temp` and optional zone types.
@@ -87,6 +87,14 @@ The current platform implementations use these approximate hot thresholds:
 | macOS SoC | 90°C |
 
 The current hysteresis margin is 5°C below the hot threshold when the previous state was already `YES`. Thresholds are heuristic defaults, not hardware-vendor specifications. Keep platform differences documented.
+
+## Linux Python port and Debian package
+
+- `Linux/ismypchot.py` is a dependency-free Python standard-library port for environments without an interactive TTY. It reads the same Linux sysfs interfaces, preserves thresholds and 5°C hysteresis, and reports `YES` when no readings are available.
+- `is-my-pc-hot` is the installed Python command; it prints timestamped status lines every two seconds. `--once` prints one status word; `--cycles N` supports bounded smoke tests.
+- `is-my-pc-hot-tui` is the original Rust TUI binary. It supports `--once` for CI/scripting without raw terminal mode.
+- The Linux Actions job builds `is-my-pc-hot_<version>_amd64.deb`, extracts it into a temporary directory, and runs both installed commands before publishing. The package currently targets Debian-family amd64 systems.
+- `Linux/test_ismypchot.py` covers missing sensors, thresholds, hysteresis, classification, and invalid readings.
 
 ## Build and test
 
@@ -116,7 +124,7 @@ Independent jobs and artifact names:
 
 - `windows-10` → `IsMyPCHot-Windows-10.exe` / artifact `IsMyPCHot-Windows-10`.
 - `windows-11` → `IsMyPCHot-Windows-11.exe` / artifact `IsMyPCHot-Windows-11`.
-- `linux` → `IsMyPCHot-Linux-x86_64` / artifact `IsMyPCHot-Linux`.
+- `linux` → `IsMyPCHot-Linux-x86_64` plus `is-my-pc-hot_<version>_amd64.deb` / artifact `IsMyPCHot-Linux`.
 - `macos` → `IsMyPCHot-macOS-Universal` / artifact `IsMyPCHot-macOS`.
 
 The Windows jobs currently build the same generic Windows executable on different GitHub-hosted Windows runner images. Runner labels do not prove that the binary was run on desktop Windows 10 or Windows 11. Do not describe them as distinct OS-targeted builds unless the workflow is changed to perform genuine target-specific validation.

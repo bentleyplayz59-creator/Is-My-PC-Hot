@@ -114,4 +114,4 @@ def main() -> int:
         time.sleep(max(0.0, args.interval - (time.monotonic() - started)))
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
