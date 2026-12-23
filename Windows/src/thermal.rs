@@ -187,17 +187,29 @@ mod tests {
 
     #[test]
     fn component_thresholds_are_independent() {
-        let cpu = [Reading { component: Component::Cpu, celsius: 91.0 }];
-        let nvme = [Reading { component: Component::Nvme, celsius: 71.0 }];
+        let cpu = [Reading {
+            component: Component::Cpu,
+            celsius: 91.0,
+        }];
+        let nvme = [Reading {
+            component: Component::Nvme,
+            celsius: 71.0,
+        }];
         assert!(!is_hot(&cpu, false));
         assert!(is_hot(&nvme, false));
     }
 
     #[test]
     fn hysteresis_keeps_yes_until_cooler_threshold() {
-        let reading = [Reading { component: Component::Cpu, celsius: 89.0 }];
+        let reading = [Reading {
+            component: Component::Cpu,
+            celsius: 89.0,
+        }];
         assert!(is_hot(&reading, true));
-        let cool = [Reading { component: Component::Cpu, celsius: 86.0 }];
+        let cool = [Reading {
+            component: Component::Cpu,
+            celsius: 86.0,
+        }];
         assert!(!is_hot(&cool, true));
     }
 
